@@ -1,7 +1,7 @@
 # proof-qc-agent
-[![Live desk: what customers got from the latest 100 simulated orders, then the model behind it](docs/live-desk.png)](https://proof-qc.hiimchinh.com)
+[![Live desk: what customers got from the latest 100 simulated orders, then the model behind it](docs/live-desk.png)](docs/live-desk.png)
 
-Live: **https://proof-qc.hiimchinh.com**. Agents work a simulated order stream every 10 minutes with nobody clicking. [Tool trace for one order](docs/tool-trace.png).
+The public demo is offline. It ran on Google Cloud Run, where agents worked a simulated order stream every 10 minutes with nobody clicking. See the [tool trace for one order](docs/tool-trace.png), or [run it locally](#run-the-demo-locally).
 
 An agent that does the first pass on sticker artwork before a designer makes the proof.
 
@@ -50,13 +50,13 @@ flowchart LR
   Runs --> Desk[GraphQL live desk]
 ```
 
-In the live demo, Cloud Scheduler calls the tick every 10 minutes. Ticks are serialized across instances with a Postgres advisory lock. Each tick processes at most two queued orders and enqueues nothing while two already wait, so an outage leaves a short queue instead of a backlog; each agent gets at most six calls, and calls never retry. The shared daily USD ledger includes both agents and manual reviews. A cap leaves unfinished orders queued; a subsequent tick resumes saved roles without calling them twice. A call already in flight can cross the cap; its cost still counts.
+In the hosted demo, Cloud Scheduler called the tick every 10 minutes. Ticks are serialized across instances with a Postgres advisory lock. Each tick processes at most two queued orders and enqueues nothing while two already wait, so an outage leaves a short queue instead of a backlog; each agent gets at most six calls, and calls never retry. The shared daily USD ledger includes both agents and manual reviews. A cap leaves unfinished orders queued; a subsequent tick resumes saved roles without calling them twice. A call already in flight can cross the cap; its cost still counts.
 
 `CHAMPION_MODEL` defaults to `openai/gpt-6.1-terra`; `CHALLENGER_MODEL` defaults to `anthropic/claude-haiku-5.5`. They seed the fleet only on first boot; subsequent boots use its persisted state. An empty `TICK_TOKEN` disables the endpoint. Configure the scheduler to send the token in `X-Tick-Token`; never expose it to the browser. The page refreshes persisted results every 10 seconds and never starts paid work on a read.
 
-## Live demo
+## The demo
 
-https://proof-qc.hiimchinh.com (Cloud Run, us-central1; Postgres on Cloud SQL)
+Offline now. It ran on Cloud Run (us-central1) with Postgres on Cloud SQL, and it [runs locally](#run-the-demo-locally) the same way.
 
 The first view is the live desk: what customers got over the latest 100 orders, the model behind it, then orders, tool traces, the champion/challenger scoreboard and fleet events. The separate “Try your own artwork” form still accepts a PNG or JPEG, a model and order instructions. The page is TypeScript, the API is GraphQL in Go (`internal/api`), and every review is stored in Postgres. Each visitor gets 20 reviews an hour, and the demo stops calling models once the day's spend reaches a cap.
 
